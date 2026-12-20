@@ -67,7 +67,8 @@ def list_feeds(config: ConfigOption = None, verbose: VerboseOption = False) -> N
         max_title_len = max(len(app_config.feeds[fid].title) for fid in ids)
         for feed_id in ids:
             cfg = app_config.feeds[feed_id]
-            typer.echo(f"{feed_id:<{max_id_len}}  {cfg.title:<{max_title_len}}  ({cfg.extractor})")
+            status = "" if cfg.enabled else ", disabled"
+            typer.echo(f"{feed_id:<{max_id_len}}  {cfg.title:<{max_title_len}}  ({cfg.extractor}{status})")
 
 
 @app.command()
@@ -99,7 +100,7 @@ def generate_all_cmd(
     config: ConfigOption = None,
     verbose: VerboseOption = False,
 ) -> None:
-    """Generate Atom feeds for every configured blog into a directory."""
+    """Generate Atom feeds for every enabled blog into a directory."""
     configure_logging(level=logging.DEBUG if verbose else logging.INFO)
     with _handle_errors():
         app_config = load_config(config)

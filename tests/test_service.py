@@ -51,6 +51,23 @@ def test_generate_all_skips_failed_feed_and_continues(books_config, boomi_config
 
 
 @respx.mock
+def test_generate_all_skips_disabled_feed(boomi_config, kong_config, boomi_json, client):
+    respx.get(boomi_config.url).mock(return_value=httpx.Response(200, text=boomi_json))
+    disabled_kong = kong_config.model_copy(update={"enabled": False})
+    config = AppConfig(feeds={"boomi": boomi_config, "kong": disabled_kong})
+
+    feeds = generate_all(config, client)
+    assert set(feeds) == {"boomi"}
+    # kong has no mock, so a fetch of the disabled feed would fail the test.
+    assert respx.calls.call_count == 1
+
+
+def test_generate_all_with_only_disabled_feeds_returns_nothing(boomi_config, client):
+    disabled = boomi_config.model_copy(update={"enabled": False})
+    assert generate_all(AppConfig(feeds={"boomi": disabled}), client) == {}
+
+
+@respx.mock
 def test_generate_feed_raises_on_fetch_error(boomi_config, client):
     respx.get(boomi_config.url).mock(return_value=httpx.Response(500))
     with pytest.raises(FetchError):

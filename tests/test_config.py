@@ -36,6 +36,8 @@ def test_load_default_config_has_expected_feeds():
     boomi = config.get("boomi")
     assert boomi.id == "boomi"
     assert boomi.extractor == "wordpress_api"
+    assert boomi.enabled is True
+    assert config.get("oreilly").enabled is False
 
     books = config.get("books-mulesoft")
     assert books.extractor == "google_books"

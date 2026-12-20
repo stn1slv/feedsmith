@@ -34,6 +34,10 @@ remaining books are ordered by publication date. Each entry's Atom `<published>`
 release date and `<updated>` is the date it was added to O'Reilly's catalog. This is a direct,
 structured-data source, so O'Reilly books are no longer sourced through Google Books.
 
+The `oreilly` feed is disabled by default. `generate-all` skips it, but
+`feedsmith generate oreilly` still builds it. To include it in `generate-all`, pass your own
+`feeds.yaml` with `--config` and set `enabled: true` for this feed.
+
 ### Optional: Google Books API key
 
 The Google Books API works **without** credentials, but anonymous requests share a
@@ -89,9 +93,9 @@ uv run feedsmith generate-all -o ./out      # write <id>.xml for every feed
 
 | Command | Argument | Description |
 |---------|----------|-------------|
-| `list` | — | Print each configured feed as `id<TAB>title<TAB>(extractor)`. |
+| `list` | — | Print each configured feed as `id  title  (extractor)`. A disabled feed shows `(extractor, disabled)`. |
 | `generate` | `FEED_ID` (required) | Build the Atom feed for one blog. Writes to stdout unless `-o` is given. |
-| `generate-all` | — | Build every configured feed. Requires `-o` (a directory); writes `<id>.xml` per feed. |
+| `generate-all` | — | Build every enabled feed. Requires `-o` (a directory); writes `<id>.xml` per feed. Skips feeds with `enabled: false`. |
 
 ### Options
 
@@ -109,6 +113,7 @@ with the rest; it exits with status `1` only when every feed failed.
 ## Adding a blog
 
 1. Add an entry under `feeds:` in `src/feedsmith/feeds.yaml` (id, title, extractor, url, site_url).
+   Add `enabled: false` to keep the feed out of `generate-all`.
 2. If the site needs a new extraction strategy, add an extractor in
    `src/feedsmith/extractors/` and register it in `registry.py`.
 

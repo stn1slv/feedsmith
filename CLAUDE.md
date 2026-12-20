@@ -94,7 +94,8 @@ Six extractors exist. Five fetch **structured data**; one scrapes rendered HTML:
   `_now()` is the test seam), as are results lacking a usable `issued`. Results that are not
   `format=book`, are non-`en`, or lack a usable id/title/link/`issued`/`date_added` are also
   skipped. This is the direct, structured-data source for O'Reilly books (it replaced an
-  earlier Google Books `books-oreilly` config feed).
+  earlier Google Books `books-oreilly` config feed). The feed is `enabled: false` in
+  `feeds.yaml`, so `generate-all` skips it; `generate oreilly` still builds it.
 
 `extractors/base.py` also provides `clean_text()` — a deliberately narrow regex tag-stripper
 for short title/excerpt snippets. It is **not** an HTML parser. The one real HTML parser
@@ -107,7 +108,9 @@ for unknown types.
 ### Config
 
 `src/feedsmith/feeds.yaml` (bundled inside the package so it ships in the wheel) is the source
-of truth: `feed id → {title, extractor, url, site_url, max_items}`. `config.py` resolves it
+of truth: `feed id → {title, extractor, url, site_url, max_items, enabled}`. A feed with
+`enabled: false` (default `true`) is skipped by `generate-all` but still builds with
+`generate <id>`; `list` marks it as disabled. `config.py` resolves it
 package-relative (`Path(__file__).resolve().parent / "feeds.yaml"`) and loads it into Pydantic
 `AppConfig`/`FeedConfig`, injecting the mapping key as each feed's `id`. All config problems
 surface as `ConfigError`.

@@ -35,15 +35,17 @@ def generate_feed(cfg: FeedConfig, client: httpx.Client) -> str:
 
 
 def generate_all(config: AppConfig, client: httpx.Client) -> dict[str, str]:
-    """Generate feeds for every configured blog.
+    """Generate feeds for every enabled blog.
 
-    Returns a mapping of feed id to Atom XML. If any feed fails to generate,
-    logs a warning and skips it so other sources still proceed. Raises
-    ``FeedsmithError`` when feeds are configured but every one of them failed,
-    so a scheduled run does not report success without producing anything.
+    Returns a mapping of feed id to Atom XML. Feeds with ``enabled: false`` are
+    skipped. If any feed fails to generate, logs a warning and skips it so other
+    sources still proceed. Raises ``FeedsmithError`` when feeds are enabled but
+    every one of them failed, so a scheduled run does not report success without
+    producing anything.
     """
+    enabled = [feed_id for feed_id in config.ids() if config.feeds[feed_id].enabled]
     feeds: dict[str, str] = {}
-    for feed_id in config.ids():
+    for feed_id in enabled:
         cfg = config.feeds[feed_id]
         try:
             feeds[feed_id] = generate_feed(cfg, client)
@@ -55,8 +57,8 @@ def generate_all(config: AppConfig, client: httpx.Client) -> dict[str, str]:
                 error=str(err),
             )
             continue
-    if config.feeds and not feeds:
-        raise FeedsmithError(f"all {len(config.feeds)} configured feeds failed to generate")
+    if enabled and not feeds:
+        raise FeedsmithError(f"all {len(enabled)} enabled feeds failed to generate")
     return feeds
 
 

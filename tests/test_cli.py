@@ -30,6 +30,7 @@ def test_list_command():
     assert len(lines) > 0
     # Check that lines contain padded spacing between id, title, and extractor
     assert re.search(r"boomi\s+Boomi Blog\s+\(wordpress_api\)", result.stdout)
+    assert re.search(r"oreilly\s+O'Reilly Media Books\s+\(oreilly_books, disabled\)", result.stdout)
 
 
 def test_list_command_empty_config(tmp_path: Path):
@@ -63,18 +64,24 @@ def test_unknown_feed_exits_nonzero():
 
 
 @respx.mock
+def test_generate_disabled_feed_by_id(oreilly_config, oreilly_books_json):
+    respx.get(oreilly_config.url).mock(return_value=httpx.Response(200, text=oreilly_books_json))
+    result = runner.invoke(app, ["generate", "oreilly"])
+    assert result.exit_code == 0
+    assert "<feed" in result.stdout
+
+
+@respx.mock
 def test_generate_all(
     boomi_config,
     kong_config,
     bump_config,
     treblle_config,
-    oreilly_config,
     books_config,
     boomi_json,
     kong_html,
     bump_html,
     treblle_json,
-    oreilly_books_json,
     google_books_json,
     tmp_path: Path,
 ):
@@ -82,7 +89,6 @@ def test_generate_all(
     respx.get(kong_config.url).mock(return_value=httpx.Response(200, text=kong_html))
     respx.get(bump_config.url).mock(return_value=httpx.Response(200, text=bump_html))
     respx.get(treblle_config.url).mock(return_value=httpx.Response(200, text=treblle_json))
-    respx.get(oreilly_config.url).mock(return_value=httpx.Response(200, text=oreilly_books_json))
     # All books-* feeds share the Google Books URL; one mock covers them.
     respx.get(books_config.url).mock(return_value=httpx.Response(200, text=google_books_json))
     out_dir = tmp_path / "out"
@@ -92,7 +98,8 @@ def test_generate_all(
     assert (out_dir / "kong.xml").exists()
     assert (out_dir / "bump.xml").exists()
     assert (out_dir / "treblle.xml").exists()
-    assert (out_dir / "oreilly.xml").exists()
+    # oreilly is disabled in the bundled config; respx would fail on an unmocked fetch.
+    assert not (out_dir / "oreilly.xml").exists()
     assert (out_dir / "books-mulesoft.xml").exists()
 
 
