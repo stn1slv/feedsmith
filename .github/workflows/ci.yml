@@ -19,7 +19,7 @@ jobs:
           enable-cache: true
           cache-dependency-glob: "uv.lock"
       - name: Set up Python
-        run: uv python pin 3.13
+        run: uv python pin 3.14
       - name: Install dependencies
         run: uv sync --frozen
       - name: Run lint
@@ -36,7 +36,7 @@ jobs:
           enable-cache: true
           cache-dependency-glob: "uv.lock"
       - name: Set up Python
-        run: uv python pin 3.13
+        run: uv python pin 3.14
       - name: Install dependencies
         run: uv sync --frozen
       - name: Run unit tests
