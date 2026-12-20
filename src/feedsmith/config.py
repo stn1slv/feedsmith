@@ -29,6 +29,10 @@ class FeedConfig(BaseModel):
         default=None,
         description="Search term for query-based extractors (e.g. google_books).",
     )
+    enabled: bool = Field(
+        default=True,
+        description="Include this feed in generate-all. A disabled feed still builds with generate.",
+    )
 
 
 class AppConfig(BaseModel):
