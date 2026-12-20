@@ -4,7 +4,7 @@ version = "0.5.5"
 description = "Generate Atom feeds for blogs that publish no official feed."
 readme = "README.md"
 license = { text = "MIT" }
-requires-python = ">=3.13"
+requires-python = ">=3.14"
 dependencies = [
     "httpx>=0.28",
     "feedgen>=1.0",
@@ -40,7 +40,7 @@ packages = ["src/feedsmith"]
 
 [tool.ruff]
 line-length = 120
-target-version = "py313"
+target-version = "py314"
 
 [tool.ruff.lint]
 select = [
@@ -57,7 +57,7 @@ quote-style = "double"
 indent-style = "space"
 
 [tool.mypy]
-python_version = "3.13"
+python_version = "3.14"
 strict = true
 
 [[tool.mypy.overrides]]
