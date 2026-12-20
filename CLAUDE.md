@@ -17,7 +17,7 @@ All tasks go through the `Makefile` (uv-backed):
 
 | Command | What it does |
 |---------|--------------|
-| `make setup` | `uv sync` — install deps (fetches Python 3.13 if needed) |
+| `make setup` | `uv sync` — install deps (fetches Python 3.14 if needed) |
 | `make test` | `uv run pytest` (coverage gate: **≥ 80%**, currently ~96%) |
 | `make lint` | `uv run ruff check` + `uv run mypy src` (mypy is **strict**) |
 | `make format` | `uv run ruff format` + `ruff check --fix` |

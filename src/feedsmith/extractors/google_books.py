@@ -216,5 +216,5 @@ class GoogleBooksExtractor:
             month = int(parts[1]) if len(parts) > 1 else 1
             day = int(parts[2]) if len(parts) > 2 else 1
             return datetime(year, month, day, tzinfo=UTC)
-        except (ValueError, IndexError):
+        except ValueError, IndexError:
             return None
