@@ -20,19 +20,18 @@ builder serializes the posts to Atom 1.0.
 The `wordpress_api` extractor is generic: adding another WordPress blog is a
 config-only change in `feeds.yaml`.
 
-The `google_books` extractor backs a family of `books-*` feeds — one per search
+The `google_books` extractor backs a family of `books-*` feeds, one per search
 term (`books-mulesoft`, `books-kafka`, `books-api-management`, …), each listing
 recent **English** books in the **Computers & Technology** category that match
-the term. Only books published within the **last two months** are included, so the
-feeds stay fresh. Adding a new query is a `feeds.yaml`-only change: copy a `books-*`
+the term. Only books published within the **last two months** are included.
+Adding a new query is a `feeds.yaml`-only change: copy a `books-*`
 block and set its `id`, `title`, `query`, and `site_url`.
 
 The `oreilly_books` extractor backs the `oreilly` feed: **O'Reilly Media** books read straight from
 O'Reilly's own public search API (no account or key), filtered to the O'Reilly Media publisher.
 Not-yet-released titles (publication date next calendar month or later) are excluded, and the
 remaining books are ordered by publication date. Each entry's Atom `<published>` is the book's
-release date and `<updated>` is the date it was added to O'Reilly's catalog. This is a direct,
-structured-data source, so O'Reilly books are no longer sourced through Google Books.
+release date and `<updated>` is the date it was added to O'Reilly's catalog.
 
 The `oreilly` feed is disabled by default. `generate-all` skips it, but
 `feedsmith generate oreilly` still builds it. To include it in `generate-all`, pass your own
@@ -53,7 +52,7 @@ To create one:
 3. Under **APIs & Services → Credentials**, click **Create credentials → API key** and copy it.
 4. (Recommended) Edit the key and restrict it to the **Books API**.
 
-Then set it in the environment — feedsmith picks it up automatically:
+Then set it in the environment:
 
 ```sh
 export GOOGLE_BOOKS_API_KEY="your-api-key"
@@ -93,9 +92,9 @@ uv run feedsmith generate-all -o ./out      # write <id>.xml for every feed
 
 | Command | Argument | Description |
 |---------|----------|-------------|
-| `list` | — | Print each configured feed as `id  title  (extractor)`. A disabled feed shows `(extractor, disabled)`. |
+| `list` | none | Print each configured feed as `id  title  (extractor)`. A disabled feed shows `(extractor, disabled)`. |
 | `generate` | `FEED_ID` (required) | Build the Atom feed for one blog. Writes to stdout unless `-o` is given. |
-| `generate-all` | — | Build every enabled feed. Requires `-o` (a directory); writes `<id>.xml` per feed. Skips feeds with `enabled: false`. |
+| `generate-all` | none | Build every enabled feed. Requires `-o` (a directory); writes `<id>.xml` per feed. Skips feeds with `enabled: false`. |
 
 ### Options
 
