@@ -1,4 +1,6 @@
-# feedsmith
+<p align="center">
+  <img src="assets/banner.png" alt="feedsmith: Atom feeds for blogs that have none" width="800">
+</p>
 
 Generate Atom feeds for blogs that publish no official RSS/Atom feed.
 
