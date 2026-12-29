@@ -97,3 +97,18 @@ def test_missing_or_bad_date_raises_parse_error(gravitee_config, client, date):
     respx.get(gravitee_config.url).mock(return_value=httpx.Response(200, text=html))
     with pytest.raises(ParseError):
         GraviteeBlogExtractor().fetch(gravitee_config, client)
+
+
+@pytest.mark.parametrize("bad", ["", '<time datetime="soon">Soon</time>'])
+@respx.mock
+def test_malformed_article_card_is_skipped(gravitee_config, gravitee_html, client, bad):
+    def card(slug: str, date: str) -> str:
+        return f'<li class="ac-featured-blog">{date}<h3><a href="/blog/{slug}">{slug}</a></h3></li>'
+
+    html = card("broken", bad) + card("ok", '<time datetime="2026-12-01T00:00:00Z"></time>')
+    respx.get(gravitee_config.url).mock(return_value=httpx.Response(200, text=gravitee_html))
+    respx.get(NEWEST_URL).mock(return_value=httpx.Response(200, text=html))
+    ids = {post.id for post in GraviteeBlogExtractor().fetch(gravitee_config, client)}
+    assert len(ids) == 6
+    assert "ok" in ids
+    assert "broken" not in ids

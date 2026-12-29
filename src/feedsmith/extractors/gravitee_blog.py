@@ -52,9 +52,10 @@ class GraviteeBlogExtractor:
         return list(posts.values())
 
     def _fetch_more(self, article_url: str, cfg: FeedConfig, client: httpx.Client) -> list[Post]:
-        """Return the posts listed on an article page, or none if it is unusable.
+        """Return the usable posts listed on an article page.
 
-        The listing alone is still a valid feed, so a failure here is only logged.
+        The listing alone is still a valid feed, so a failed request, a missing
+        block, or a malformed card is only logged.
         """
         try:
             response = client.get(article_url)
@@ -66,7 +67,14 @@ class GraviteeBlogExtractor:
         cards = BeautifulSoup(response.text, "html.parser").select(_MORE_SELECTOR)
         if not cards:
             logger.warning("gravitee_blog.more_missing", feed=cfg.id, url=article_url)
-        return [self._to_post(card, cfg.site_url) for card in cards]
+
+        posts = []
+        for card in cards:
+            try:
+                posts.append(self._to_post(card, cfg.site_url))
+            except ParseError as err:
+                logger.warning("gravitee_blog.more_card_skipped", feed=cfg.id, url=article_url, error=str(err))
+        return posts
 
     def _to_post(self, card: Tag, site_url: str) -> Post:
         try:

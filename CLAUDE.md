@@ -73,7 +73,8 @@ Eight extractors exist. Five fetch **structured data**; three scrape rendered HT
   (one featured article plus a list, 5 posts in total) with BeautifulSoup. JavaScript fills in the
   rest of the page, and 5 posts can cover only a few days, so a **second request** reads the
   newest article's "More articles" block (12 recent posts). The two are merged by URL and the
-  listing wins. If the second request fails, the extractor logs a warning and returns the 5 posts.
+  listing wins. A failed second request or a malformed card there is logged and skipped, so the
+  5 listed posts are always kept.
   Dates are ISO 8601 with a `Z`; only the featured post has a summary, and no author is exposed.
 - `tyk_blog` (`extractors/tyk_blog.py`): parses Elementor post cards with BeautifulSoup. The
   page advertises `/feed/`, but it returns 404, and the WordPress REST API returns 403. Cards are
