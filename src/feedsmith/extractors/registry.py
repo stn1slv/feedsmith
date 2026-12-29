@@ -6,9 +6,11 @@ from feedsmith.exceptions import UnknownFeedError
 from feedsmith.extractors.base import Extractor
 from feedsmith.extractors.bump_blog import BumpBlogExtractor
 from feedsmith.extractors.google_books import GoogleBooksExtractor
+from feedsmith.extractors.gravitee_blog import GraviteeBlogExtractor
 from feedsmith.extractors.nextjs_blog import NextjsBlogExtractor
 from feedsmith.extractors.oreilly_books import OreillyBooksExtractor
 from feedsmith.extractors.sanity_blog import SanityBlogExtractor
+from feedsmith.extractors.tyk_blog import TykBlogExtractor
 from feedsmith.extractors.wordpress_api import WordPressApiExtractor
 
 _REGISTRY: dict[str, Extractor] = {
@@ -18,6 +20,8 @@ _REGISTRY: dict[str, Extractor] = {
     "sanity_blog": SanityBlogExtractor(),
     "google_books": GoogleBooksExtractor(),
     "oreilly_books": OreillyBooksExtractor(),
+    "gravitee_blog": GraviteeBlogExtractor(),
+    "tyk_blog": TykBlogExtractor(),
 }
 
 

@@ -38,6 +38,21 @@ def bump_html() -> str:
 
 
 @pytest.fixture
+def gravitee_html() -> str:
+    return (FIXTURES / "gravitee_blog.html").read_text(encoding="utf-8")
+
+
+@pytest.fixture
+def gravitee_article_html() -> str:
+    return (FIXTURES / "gravitee_article.html").read_text(encoding="utf-8")
+
+
+@pytest.fixture
+def tyk_html() -> str:
+    return (FIXTURES / "tyk_blog.html").read_text(encoding="utf-8")
+
+
+@pytest.fixture
 def treblle_json() -> str:
     return (FIXTURES / "treblle_blog.json").read_text(encoding="utf-8")
 
@@ -84,6 +99,30 @@ def bump_config() -> FeedConfig:
         extractor="bump_blog",
         url="https://bump.sh/blog/",
         site_url="https://bump.sh/blog/",
+        max_items=20,
+    )
+
+
+@pytest.fixture
+def gravitee_config() -> FeedConfig:
+    return FeedConfig(
+        id="gravitee",
+        title="Gravitee Blog",
+        extractor="gravitee_blog",
+        url="https://www.gravitee.io/blog",
+        site_url="https://www.gravitee.io/blog",
+        max_items=20,
+    )
+
+
+@pytest.fixture
+def tyk_config() -> FeedConfig:
+    return FeedConfig(
+        id="tyk",
+        title="Tyk Blog",
+        extractor="tyk_blog",
+        url="https://tyk.io/blog/",
+        site_url="https://tyk.io/blog/",
         max_items=20,
     )
 

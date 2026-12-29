@@ -76,11 +76,16 @@ def test_generate_all(
     boomi_config,
     kong_config,
     bump_config,
+    gravitee_config,
+    tyk_config,
     treblle_config,
     books_config,
     boomi_json,
     kong_html,
     bump_html,
+    gravitee_html,
+    gravitee_article_html,
+    tyk_html,
     treblle_json,
     google_books_json,
     tmp_path: Path,
@@ -88,6 +93,13 @@ def test_generate_all(
     respx.get(boomi_config.url).mock(return_value=httpx.Response(200, text=boomi_json))
     respx.get(kong_config.url).mock(return_value=httpx.Response(200, text=kong_html))
     respx.get(bump_config.url).mock(return_value=httpx.Response(200, text=bump_html))
+    respx.get(gravitee_config.url).mock(return_value=httpx.Response(200, text=gravitee_html))
+    respx.get(url__startswith=f"{gravitee_config.url}/").mock(
+        return_value=httpx.Response(200, text=gravitee_article_html)
+    )
+    # Celigo uses the same extractor and response shape as Boomi.
+    respx.get("https://www.celigo.com/wp-json/wp/v2/blogs").mock(return_value=httpx.Response(200, text=boomi_json))
+    respx.get(tyk_config.url).mock(return_value=httpx.Response(200, text=tyk_html))
     respx.get(treblle_config.url).mock(return_value=httpx.Response(200, text=treblle_json))
     # All books-* feeds share the Google Books URL; one mock covers them.
     respx.get(books_config.url).mock(return_value=httpx.Response(200, text=google_books_json))
@@ -97,6 +109,9 @@ def test_generate_all(
     assert (out_dir / "boomi.xml").exists()
     assert (out_dir / "kong.xml").exists()
     assert (out_dir / "bump.xml").exists()
+    assert (out_dir / "celigo.xml").exists()
+    assert (out_dir / "gravitee.xml").exists()
+    assert (out_dir / "tyk.xml").exists()
     assert (out_dir / "treblle.xml").exists()
     # oreilly is disabled in the bundled config; respx would fail on an unmocked fetch.
     assert not (out_dir / "oreilly.xml").exists()

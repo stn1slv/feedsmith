@@ -13,9 +13,12 @@ builder serializes the posts to Atom 1.0.
 | Feed id | Blog | Extractor | Source |
 |---------|------|-----------|--------|
 | `boomi` | https://boomi.com/blog/ | `wordpress_api` | WordPress REST API (`wp-json/wp/v2/blog`) |
+| `celigo` | https://www.celigo.com/blog/ | `wordpress_api` | WordPress REST API (`wp-json/wp/v2/blogs`) |
 | `kong`  | https://konghq.com/blog/ | `nextjs_blog` | Embedded `__NEXT_DATA__` JSON |
 | `bump`  | https://bump.sh/blog/ | `bump_blog` | Rendered HTML cards (BeautifulSoup) |
 | `treblle` | https://treblle.com/blog/ | `sanity_blog` | Public Sanity CMS (GROQ query API) |
+| `gravitee` | https://www.gravitee.io/blog | `gravitee_blog` | Rendered HTML of the listing and the newest article (BeautifulSoup) |
+| `tyk` | https://tyk.io/blog/ | `tyk_blog` | Rendered HTML cards (BeautifulSoup) |
 | `oreilly` | https://www.oreilly.com/ | `oreilly_books` | O'Reilly search API (public JSON, newest O'Reilly Media books) |
 | `books-*` | https://books.google.com/ | `google_books` | Google Books API (English Computers & Technology books) |
 

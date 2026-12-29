@@ -27,6 +27,28 @@ feeds:
     site_url: "https://treblle.com/blog/"
     max_items: 20
 
+  # Celigo's own /feed/ is empty because its posts use the custom `blogs` post type.
+  celigo:
+    title: "Celigo Blog"
+    extractor: wordpress_api
+    url: "https://www.celigo.com/wp-json/wp/v2/blogs"
+    site_url: "https://www.celigo.com/blog/"
+    max_items: 20
+
+  gravitee:
+    title: "Gravitee Blog"
+    extractor: gravitee_blog
+    url: "https://www.gravitee.io/blog"
+    site_url: "https://www.gravitee.io/blog"
+    max_items: 20
+
+  tyk:
+    title: "Tyk Blog"
+    extractor: tyk_blog
+    url: "https://tyk.io/blog/"
+    site_url: "https://tyk.io/blog/"
+    max_items: 20
+
   # Newest O'Reilly Media books from O'Reilly's own public, no-auth search API.
   # Disabled by default: generate-all skips it; build it with `generate oreilly`.
   oreilly:
