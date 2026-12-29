@@ -22,6 +22,7 @@ builder serializes the posts to Atom 1.0.
 | `choreolabs` | https://choreolabs.com/blogs/ | `html_cards` | Rendered HTML cards (CSS selectors in `feeds.yaml`) |
 | `speakeasy` | https://www.speakeasy.com/blog | `html_cards` | Rendered HTML cards (CSS selectors in `feeds.yaml`) |
 | `hookdeck` | https://hookdeck.com/blog | `html_cards` | Rendered HTML cards (CSS selectors in `feeds.yaml`) |
+| `solo` | https://www.solo.io/blog | `html_cards` | Rendered HTML cards (CSS selectors in `feeds.yaml`) |
 | `oreilly` | https://www.oreilly.com/ | `oreilly_books` | O'Reilly search API (public JSON, newest O'Reilly Media books) |
 | `books-*` | https://books.google.com/ | `google_books` | Google Books API (English Computers & Technology books) |
 

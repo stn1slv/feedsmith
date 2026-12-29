@@ -81,9 +81,10 @@ Nine extractors exist. Five fetch **structured data**; four scrape rendered HTML
   deduplicated by URL. Dates are `December 9, 2026` and stamped UTC; no excerpt or author.
 - `html_cards` (`extractors/html_cards.py`): **generic** card scraper for listing pages. The CSS
   selectors come from the feed's `cards` block (`CardSelectors` in `config.py`, validated at load
-  time), so adding a similar blog is a `feeds.yaml`-only change. Backs `choreolabs`, `speakeasy`
-  and `hookdeck`. Dates come from the ISO `datetime` attribute, or from the visible text when
-  `date_format` is set; naive dates are stamped UTC. Cards are deduplicated by URL.
+  time), so adding a similar blog is a `feeds.yaml`-only change. Backs `choreolabs`, `speakeasy`,
+  `hookdeck` and `solo` (whose own RSS shows modification dates as publication dates). Dates come
+  from the ISO `datetime` attribute, or from the visible text when `date_format` is set; naive
+  dates are stamped UTC. Cards are deduplicated by URL.
 - `google_books` (`extractors/google_books.py`): backs the `books-*` feed family — recent
   **English** **Computers & Technology** books matching a per-feed search term, via the free,
   no-auth Google Books volumes API. The category (`subject:Computers`) and `langRestrict=en`
@@ -143,7 +144,7 @@ Custom hierarchy in `exceptions.py`: `FeedsmithError` (base) → `ConfigError`, 
 - **Tests never hit the network.** Extractor/service/CLI tests mock httpx with `respx` and feed
   recorded responses from `tests/fixtures/` (`boomi_posts.json`, `kong_blog.html`, `bump_blog.html`,
   `gravitee_blog.html`, `gravitee_article.html`, `tyk_blog.html`, `choreolabs_blog.html`,
-  `speakeasy_blog.html`, `hookdeck_blog.html`, `treblle_blog.json`, `google_books.json`,
+  `speakeasy_blog.html`, `hookdeck_blog.html`, `solo_blog.html`, `treblle_blog.json`, `google_books.json`,
   `oreilly_books.json`). Keep it that way.
 - `Post.published` must be **timezone-aware** (a validator enforces this). WordPress `date_gmt`
   is UTC-without-offset and is stamped UTC; Next.js `publishedAt` carries a `Z`.

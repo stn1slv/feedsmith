@@ -55,6 +55,14 @@ def _card(
             None,
             [],
         ),
+        (
+            "solo",
+            3,
+            "https://www.solo.io/blog/obo-with-enterprise-agent-substrate-kagent-agentgateway",
+            datetime(2026, 12, 21, tzinfo=UTC),
+            None,
+            [],
+        ),
     ],
 )
 @respx.mock

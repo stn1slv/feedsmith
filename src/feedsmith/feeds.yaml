@@ -89,6 +89,21 @@ feeds:
       title: ".title-s"
       date: "time[datetime]"
 
+  # Solo.io's own /blog/rss.xml shows the last modification date as the publication
+  # date, so old posts look new. The listing page has the real dates.
+  solo:
+    title: "Solo.io Blog"
+    extractor: html_cards
+    url: "https://www.solo.io/blog"
+    site_url: "https://www.solo.io/blog"
+    max_items: 20
+    cards:
+      card: ".blog-list_item"
+      title: "h2"
+      date: ".eyebrow_wrapper"
+      date_format: "%B %d, %Y"
+      summary: ".text-size-base"
+
   # Newest O'Reilly Media books from O'Reilly's own public, no-auth search API.
   # Disabled by default: generate-all skips it; build it with `generate oreilly`.
   oreilly:
