@@ -49,6 +49,46 @@ feeds:
     site_url: "https://tyk.io/blog/"
     max_items: 20
 
+  # html_cards feeds: every site-specific detail is a CSS selector in `cards`.
+  # Formerly the WSO2 blog. The site's /rss.xml stopped in March 2024.
+  choreolabs:
+    title: "Choreo Labs Blog"
+    extractor: html_cards
+    url: "https://choreolabs.com/blogs/"
+    site_url: "https://choreolabs.com/blogs/"
+    max_items: 20
+    cards:
+      card: "article.cl-resource"
+      title: ".cl-resource__title"
+      date: "time[datetime]"
+      author: ".cl-resource__author"
+      category: ".cl-resource__topic"
+
+  speakeasy:
+    title: "Speakeasy Blog"
+    extractor: html_cards
+    url: "https://www.speakeasy.com/blog"
+    site_url: "https://www.speakeasy.com/blog"
+    max_items: 20
+    cards:
+      card: "div[data-blog-tag]"
+      title: ".content-card-title"
+      date: ".justify-between > p.content-caption"
+      date_format: "%B %d, %Y"
+      author: ".justify-between > div p.content-caption"
+      category: ".content-eyebrow"
+
+  hookdeck:
+    title: "Hookdeck Blog"
+    extractor: html_cards
+    url: "https://hookdeck.com/blog"
+    site_url: "https://hookdeck.com/blog"
+    max_items: 20
+    cards:
+      card: "a.card:has(time), a.row:has(time)"
+      title: ".title-s"
+      date: "time[datetime]"
+
   # Newest O'Reilly Media books from O'Reilly's own public, no-auth search API.
   # Disabled by default: generate-all skips it; build it with `generate oreilly`.
   oreilly:

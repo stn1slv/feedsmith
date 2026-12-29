@@ -19,11 +19,27 @@ builder serializes the posts to Atom 1.0.
 | `treblle` | https://treblle.com/blog/ | `sanity_blog` | Public Sanity CMS (GROQ query API) |
 | `gravitee` | https://www.gravitee.io/blog | `gravitee_blog` | Rendered HTML of the listing and the newest article (BeautifulSoup) |
 | `tyk` | https://tyk.io/blog/ | `tyk_blog` | Rendered HTML cards (BeautifulSoup) |
+| `choreolabs` | https://choreolabs.com/blogs/ | `html_cards` | Rendered HTML cards (CSS selectors in `feeds.yaml`) |
+| `speakeasy` | https://www.speakeasy.com/blog | `html_cards` | Rendered HTML cards (CSS selectors in `feeds.yaml`) |
+| `hookdeck` | https://hookdeck.com/blog | `html_cards` | Rendered HTML cards (CSS selectors in `feeds.yaml`) |
 | `oreilly` | https://www.oreilly.com/ | `oreilly_books` | O'Reilly search API (public JSON, newest O'Reilly Media books) |
 | `books-*` | https://books.google.com/ | `google_books` | Google Books API (English Computers & Technology books) |
 
 The `wordpress_api` extractor is generic: adding another WordPress blog is a
 config-only change in `feeds.yaml`.
+
+The `html_cards` extractor is generic too. It reads blogs that render posts as HTML cards,
+and the feed's `cards` block holds the CSS selectors:
+
+```yaml
+cards:
+  card: "article.post"        # required, selects every card
+  title: "h3"                 # required
+  date: "time[datetime]"      # required, reads the ISO `datetime` attribute
+  date_format: "%B %d, %Y"    # optional, parses the visible date text instead
+  link: "a[href]"             # optional, this is the default
+  summary: ".excerpt"         # optional, as are author and category
+```
 
 The `google_books` extractor backs a family of `books-*` feeds, one per search
 term (`books-mulesoft`, `books-kafka`, `books-api-management`, …), each listing
@@ -109,6 +125,8 @@ uv run feedsmith generate-all -o ./out      # write <id>.xml for every feed
 | `-c`, `--config PATH` | all | Path to a `feeds.yaml` to use instead of the bundled config. |
 | `-v`, `--verbose` | all | Enable debug logging (to stderr). |
 | `--help` | all | Show help for the CLI or a specific command. |
+
+Proxy settings from the environment (`HTTP_PROXY`, `HTTPS_PROXY`, `NO_PROXY`) are respected.
 
 A failed run (bad config, unknown feed, fetch/parse error) logs the error and
 exits with status `1`. `generate-all` skips a feed that fails and carries on

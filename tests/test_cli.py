@@ -10,6 +10,7 @@ import respx
 from typer.testing import CliRunner
 
 from feedsmith.cli import app
+from feedsmith.config import load_config
 
 runner = CliRunner()
 
@@ -88,6 +89,7 @@ def test_generate_all(
     tyk_html,
     treblle_json,
     google_books_json,
+    html_cards_pages,
     tmp_path: Path,
 ):
     respx.get(boomi_config.url).mock(return_value=httpx.Response(200, text=boomi_json))
@@ -100,6 +102,8 @@ def test_generate_all(
     # Celigo uses the same extractor and response shape as Boomi.
     respx.get("https://www.celigo.com/wp-json/wp/v2/blogs").mock(return_value=httpx.Response(200, text=boomi_json))
     respx.get(tyk_config.url).mock(return_value=httpx.Response(200, text=tyk_html))
+    for feed_id, page in html_cards_pages.items():
+        respx.get(load_config().get(feed_id).url).mock(return_value=httpx.Response(200, text=page))
     respx.get(treblle_config.url).mock(return_value=httpx.Response(200, text=treblle_json))
     # All books-* feeds share the Google Books URL; one mock covers them.
     respx.get(books_config.url).mock(return_value=httpx.Response(200, text=google_books_json))
@@ -113,6 +117,8 @@ def test_generate_all(
     assert (out_dir / "gravitee.xml").exists()
     assert (out_dir / "tyk.xml").exists()
     assert (out_dir / "treblle.xml").exists()
+    for feed_id in html_cards_pages:
+        assert (out_dir / f"{feed_id}.xml").exists()
     # oreilly is disabled in the bundled config; respx would fail on an unmocked fetch.
     assert not (out_dir / "oreilly.xml").exists()
     assert (out_dir / "books-mulesoft.xml").exists()

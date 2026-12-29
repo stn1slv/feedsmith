@@ -56,7 +56,7 @@ Extractors are strategies implementing the `Extractor` protocol (`extractors/bas
 `fetch(cfg: FeedConfig, client: httpx.Client) -> list[Post]`. They must **not** sort or
 truncate — the service layer does that. They map source data to the normalized `Post` model.
 
-Eight extractors exist. Five fetch **structured data**; three scrape rendered HTML:
+Nine extractors exist. Five fetch **structured data**; four scrape rendered HTML:
 - `wordpress_api` (`extractors/wordpress_api.py`): WordPress REST API (`wp-json/wp/v2/posts`).
   Generic — adding another WordPress blog is a `feeds.yaml`-only change.
 - `nextjs_blog` (`extractors/nextjs_blog.py`): pulls the `__NEXT_DATA__` JSON blob out of the
@@ -79,6 +79,11 @@ Eight extractors exist. Five fetch **structured data**; three scrape rendered HT
 - `tyk_blog` (`extractors/tyk_blog.py`): parses Elementor post cards with BeautifulSoup. The
   page advertises `/feed/`, but it returns 404, and the WordPress REST API returns 403. Cards are
   deduplicated by URL. Dates are `December 9, 2026` and stamped UTC; no excerpt or author.
+- `html_cards` (`extractors/html_cards.py`): **generic** card scraper for listing pages. The CSS
+  selectors come from the feed's `cards` block (`CardSelectors` in `config.py`, validated at load
+  time), so adding a similar blog is a `feeds.yaml`-only change. Backs `choreolabs`, `speakeasy`
+  and `hookdeck`. Dates come from the ISO `datetime` attribute, or from the visible text when
+  `date_format` is set; naive dates are stamped UTC. Cards are deduplicated by URL.
 - `google_books` (`extractors/google_books.py`): backs the `books-*` feed family — recent
   **English** **Computers & Technology** books matching a per-feed search term, via the free,
   no-auth Google Books volumes API. The category (`subject:Computers`) and `langRestrict=en`
@@ -109,7 +114,7 @@ Eight extractors exist. Five fetch **structured data**; three scrape rendered HT
 
 `extractors/base.py` also provides `clean_text()` — a deliberately narrow regex tag-stripper
 for short title/excerpt snippets. It is **not** an HTML parser. The one real HTML parser
-(`beautifulsoup4`, used by `bump_blog`, `gravitee_blog`, and `tyk_blog`) is there only because
+(`beautifulsoup4`, used by `bump_blog`, `gravitee_blog`, `tyk_blog`, and `html_cards`) is there only because
 those sources require parsing rendered HTML with selectors; prefer structured-data extraction
 where a source offers it.
 
@@ -135,7 +140,8 @@ Custom hierarchy in `exceptions.py`: `FeedsmithError` (base) → `ConfigError`, 
 
 - **Tests never hit the network.** Extractor/service/CLI tests mock httpx with `respx` and feed
   recorded responses from `tests/fixtures/` (`boomi_posts.json`, `kong_blog.html`, `bump_blog.html`,
-  `gravitee_blog.html`, `gravitee_article.html`, `tyk_blog.html`, `treblle_blog.json`, `google_books.json`,
+  `gravitee_blog.html`, `gravitee_article.html`, `tyk_blog.html`, `choreolabs_blog.html`,
+  `speakeasy_blog.html`, `hookdeck_blog.html`, `treblle_blog.json`, `google_books.json`,
   `oreilly_books.json`). Keep it that way.
 - `Post.published` must be **timezone-aware** (a validator enforces this). WordPress `date_gmt`
   is UTC-without-offset and is stamped UTC; Next.js `publishedAt` carries a `Z`.

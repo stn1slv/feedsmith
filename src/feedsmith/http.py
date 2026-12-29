@@ -7,6 +7,7 @@ polite, consistent requests.
 from __future__ import annotations
 
 from importlib.metadata import version
+from urllib.request import getproxies
 
 import httpx
 
@@ -24,12 +25,16 @@ def build_client(
 
     Args:
         timeout: Per-request timeout in seconds.
-        retries: Number of connection-level retries on transport errors.
+        retries: Number of connection-level retries on transport errors. Not applied
+            when an HTTP(S) proxy is configured in the environment.
 
     Returns:
         A configured client. The caller is responsible for closing it.
     """
-    transport = httpx.HTTPTransport(retries=retries)
+    # httpx ignores proxy settings from the environment when it is given a transport,
+    # so with a proxy configured, leave the transport to httpx.
+    uses_proxy = not {"http", "https", "all"}.isdisjoint(getproxies())
+    transport = None if uses_proxy else httpx.HTTPTransport(retries=retries)
     return httpx.Client(
         headers={"User-Agent": USER_AGENT, "Accept": "application/json, text/html;q=0.9"},
         timeout=timeout,
