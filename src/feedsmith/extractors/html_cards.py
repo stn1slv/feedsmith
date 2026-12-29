@@ -15,7 +15,6 @@ from bs4 import BeautifulSoup, Tag
 
 from feedsmith.config import CardSelectors, FeedConfig
 from feedsmith.exceptions import ConfigError, FetchError, ParseError
-from feedsmith.extractors.base import clean_text
 from feedsmith.logging import get_logger
 from feedsmith.models import Post
 
@@ -42,29 +41,30 @@ class HtmlCardsExtractor:
         # Listing pages often repeat a post, for example as featured and in the list.
         posts: dict[str, Post] = {}
         for card in cards:
-            post = self._to_post(card, cfg.cards, cfg)
+            # The final URL after redirects is the base for relative links.
+            post = self._to_post(card, cfg.cards, str(response.url))
             posts.setdefault(post.url, post)
         logger.info("html_cards.fetched", feed=cfg.id, count=len(posts))
         return list(posts.values())
 
-    def _to_post(self, card: Tag, selectors: CardSelectors, cfg: FeedConfig) -> Post:
+    def _to_post(self, card: Tag, selectors: CardSelectors, page_url: str) -> Post:
         # The card itself can be the link.
         link = card if card.name == "a" else card.select_one(selectors.link)
         href = link.get("href") if link else None
         title = _text(card, selectors.title)
         date = card.select_one(selectors.date)
-        if not isinstance(href, str) or title is None or date is None:
-            raise ParseError(f"Card without a link, title, or date on {cfg.url}")
+        if not isinstance(href, str) or not href.strip() or title is None or date is None:
+            raise ParseError(f"Card without a link, title, or date on {page_url}")
 
         category = _text(card, selectors.category)
         try:
             published = _parse_date(date, selectors.date_format)
         except ValueError as err:
-            raise ParseError(f"Card with an invalid date on {cfg.url}: {href}") from err
+            raise ParseError(f"Card with an invalid date on {page_url}: {href}") from err
         return Post(
             id=href.strip("/").split("/")[-1],
             title=title,
-            url=urljoin(cfg.site_url, href),
+            url=urljoin(page_url, href),
             published=published,
             summary=_text(card, selectors.summary),
             author=_text(card, selectors.author),
@@ -73,8 +73,13 @@ class HtmlCardsExtractor:
 
 
 def _text(card: Tag, selector: str | None) -> str | None:
+    """Return the element's text with whitespace collapsed, or None if there is none.
+
+    ``clean_text()`` does not fit here: the text is already decoded, and it would
+    strip literal text such as ``<T>`` as if it were a tag.
+    """
     element = card.select_one(selector) if selector else None
-    return clean_text(element.get_text()) if element else None
+    return (" ".join(element.get_text().split()) or None) if element else None
 
 
 def _parse_date(element: Tag, date_format: str | None) -> datetime:

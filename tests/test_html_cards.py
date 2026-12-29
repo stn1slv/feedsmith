@@ -80,6 +80,23 @@ def test_maps_id_and_summary(cfg, client):
     assert (post.id, post.url, post.summary) == ("hi", "https://blog.test/posts/hi/", "Short text")
 
 
+@respx.mock
+def test_keeps_escaped_angle_brackets(cfg, client):
+    html = _card(title="<h3>List&lt;T&gt;\n  in   Java</h3>").replace("Short text", "&lt;T&gt;")
+    respx.get(URL).mock(return_value=httpx.Response(200, text=html))
+    (post,) = HtmlCardsExtractor().fetch(cfg, client)
+    assert (post.title, post.summary) == ("List<T> in Java", "<T>")
+
+
+@respx.mock
+def test_relative_link_resolves_against_final_page_url(cfg, client):
+    client.follow_redirects = True
+    respx.get(URL).mock(return_value=httpx.Response(301, headers={"Location": f"{URL}/"}))
+    respx.get(f"{URL}/").mock(return_value=httpx.Response(200, text=_card(href="hi/")))
+    (post,) = HtmlCardsExtractor().fetch(cfg, client)
+    assert post.url == "https://blog.test/posts/hi/"
+
+
 @pytest.mark.parametrize(
     "html",
     [
@@ -87,6 +104,8 @@ def test_maps_id_and_summary(cfg, client):
         _card(date=""),
         _card(date="<time>1 Dec</time>"),
         _card(title=""),
+        _card(href=""),
+        _card(href="  "),
         "<article><h3>Hi</h3><time datetime='2026-12-01'></time></article>",
     ],
 )
