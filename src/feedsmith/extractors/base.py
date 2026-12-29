@@ -7,6 +7,7 @@ import re
 from typing import Protocol, runtime_checkable
 
 import httpx
+from bs4 import Tag
 
 from feedsmith.config import FeedConfig
 from feedsmith.models import Post
@@ -38,3 +39,15 @@ def clean_text(value: str | None) -> str | None:
     text = html.unescape(_TAG_RE.sub("", value))
     text = _WS_RE.sub(" ", text).strip()
     return text or None
+
+
+def element_text(element: Tag | None) -> str | None:
+    """Return an HTML element's text with whitespace collapsed.
+
+    Returns None for a missing or empty element. ``clean_text()`` does not fit here:
+    the parsed text is already decoded, and it would strip literal text such as
+    ``<T>`` as if it were a tag.
+    """
+    if element is None:
+        return None
+    return " ".join(element.get_text().split()) or None

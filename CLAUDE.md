@@ -113,7 +113,9 @@ Nine extractors exist. Five fetch **structured data**; four scrape rendered HTML
   `feeds.yaml`, so `generate-all` skips it; `generate oreilly` still builds it.
 
 `extractors/base.py` also provides `clean_text()` — a deliberately narrow regex tag-stripper
-for short title/excerpt snippets. It is **not** an HTML parser. The one real HTML parser
+for short title/excerpt snippets. It is **not** an HTML parser. For elements parsed with
+BeautifulSoup use `element_text()` instead: their text is already decoded, and `clean_text()` would
+remove literal text such as `<T>`. The one real HTML parser
 (`beautifulsoup4`, used by `bump_blog`, `gravitee_blog`, `tyk_blog`, and `html_cards`) is there only because
 those sources require parsing rendered HTML with selectors; prefer structured-data extraction
 where a source offers it.
