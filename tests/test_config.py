@@ -30,9 +30,12 @@ def test_load_default_config_has_expected_feeds():
         "boomi",
         "bump",
         "celigo",
+        "choreolabs",
         "gravitee",
+        "hookdeck",
         "kong",
         "oreilly",
+        "speakeasy",
         "treblle",
         "tyk",
     ]
@@ -93,3 +96,18 @@ def test_invalid_feed_entry_raises(tmp_path: Path):
     )
     with pytest.raises(ConfigError, match="Invalid feed configuration"):
         load_config(bad)
+
+
+@pytest.mark.parametrize(
+    "cards",
+    ["{card: a, title: h3}", '{card: "a[", title: h3, date: time}', "{card: a, title: h3, date: time, autor: b}"],
+)
+def test_invalid_card_selectors_raise(tmp_path: Path, cards: str):
+    cfg = tmp_path / "feeds.yaml"
+    cfg.write_text(
+        "feeds:\n  x: {title: X, extractor: html_cards, url: 'https://x.test', site_url: 'https://x.test', "
+        f"cards: {cards}}}\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ConfigError):
+        load_config(cfg)

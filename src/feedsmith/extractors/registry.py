@@ -7,6 +7,7 @@ from feedsmith.extractors.base import Extractor
 from feedsmith.extractors.bump_blog import BumpBlogExtractor
 from feedsmith.extractors.google_books import GoogleBooksExtractor
 from feedsmith.extractors.gravitee_blog import GraviteeBlogExtractor
+from feedsmith.extractors.html_cards import HtmlCardsExtractor
 from feedsmith.extractors.nextjs_blog import NextjsBlogExtractor
 from feedsmith.extractors.oreilly_books import OreillyBooksExtractor
 from feedsmith.extractors.sanity_blog import SanityBlogExtractor
@@ -22,6 +23,7 @@ _REGISTRY: dict[str, Extractor] = {
     "oreilly_books": OreillyBooksExtractor(),
     "gravitee_blog": GraviteeBlogExtractor(),
     "tyk_blog": TykBlogExtractor(),
+    "html_cards": HtmlCardsExtractor(),
 }
 
 

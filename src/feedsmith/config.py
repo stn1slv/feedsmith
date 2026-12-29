@@ -8,12 +8,42 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import soupsieve
 import yaml
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
 from feedsmith.exceptions import ConfigError, UnknownFeedError
 
 DEFAULT_CONFIG_PATH = Path(__file__).resolve().parent / "feeds.yaml"
+
+
+class CardSelectors(BaseModel):
+    """CSS selectors for the ``html_cards`` extractor, all relative to one card."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    card: str = Field(..., description="Selects every post card on the page.")
+    title: str
+    date: str = Field(..., description="Element that holds the publication date.")
+    date_format: str | None = Field(
+        default=None,
+        description="strptime format of the date text. Without it, the ISO `datetime` attribute is read.",
+    )
+    link: str = Field(default="a[href]", description="Ignored when the card itself is a link.")
+    summary: str | None = None
+    author: str | None = None
+    category: str | None = None
+
+    @field_validator("card", "title", "date", "link", "summary", "author", "category")
+    @classmethod
+    def _valid_selector(cls, value: str | None) -> str | None:
+        """Reject a malformed selector at load time, not in the middle of a run."""
+        if value is not None:
+            try:
+                soupsieve.compile(value)
+            except soupsieve.SelectorSyntaxError as err:
+                raise ValueError(f"invalid CSS selector {value!r}") from err
+        return value
 
 
 class FeedConfig(BaseModel):
@@ -28,6 +58,10 @@ class FeedConfig(BaseModel):
     query: str | None = Field(
         default=None,
         description="Search term for query-based extractors (e.g. google_books).",
+    )
+    cards: CardSelectors | None = Field(
+        default=None,
+        description="CSS selectors, required by the html_cards extractor.",
     )
     enabled: bool = Field(
         default=True,

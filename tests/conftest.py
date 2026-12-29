@@ -48,6 +48,13 @@ def gravitee_article_html() -> str:
 
 
 @pytest.fixture
+def html_cards_pages() -> dict[str, str]:
+    """Recorded listing pages of the bundled html_cards feeds, by feed id."""
+    ids = ("choreolabs", "speakeasy", "hookdeck")
+    return {i: (FIXTURES / f"{i}_blog.html").read_text(encoding="utf-8") for i in ids}
+
+
+@pytest.fixture
 def tyk_html() -> str:
     return (FIXTURES / "tyk_blog.html").read_text(encoding="utf-8")
 
