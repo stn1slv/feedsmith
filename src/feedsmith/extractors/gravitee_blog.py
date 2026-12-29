@@ -16,7 +16,7 @@ from bs4 import BeautifulSoup, Tag
 
 from feedsmith.config import FeedConfig
 from feedsmith.exceptions import FetchError, ParseError
-from feedsmith.extractors.base import clean_text
+from feedsmith.extractors.base import element_text
 from feedsmith.logging import get_logger
 from feedsmith.models import Post
 
@@ -85,16 +85,14 @@ class GraviteeBlogExtractor:
                 raise ParseError("card has no link, title, or date")
 
             href = str(link["href"])
-            summary = card.select_one(".ac-bloglatest-featured-description")
-            category = card.select_one(".ac-bloglatest-meta-category")
-            category_name = clean_text(category.get_text()) if category else None
+            category = element_text(card.select_one(".ac-bloglatest-meta-category"))
             return Post(
                 id=href.strip("/").split("/")[-1],
-                title=clean_text(title.get_text()) or "(untitled)",
+                title=element_text(title) or "(untitled)",
                 url=urljoin(site_url, href),
                 published=self._parse_date(str(date["datetime"])),
-                summary=clean_text(summary.get_text()) if summary else None,
-                categories=[category_name] if category_name else [],
+                summary=element_text(card.select_one(".ac-bloglatest-featured-description")),
+                categories=[category] if category else [],
             )
         except (KeyError, TypeError, ValueError) as err:
             raise ParseError("Malformed Gravitee card") from err

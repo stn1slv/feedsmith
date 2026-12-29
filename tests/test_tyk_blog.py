@@ -58,3 +58,14 @@ def test_missing_or_bad_date_raises_parse_error(tyk_config, client, date):
     respx.get(tyk_config.url).mock(return_value=httpx.Response(200, text=html))
     with pytest.raises(ParseError):
         TykBlogExtractor().fetch(tyk_config, client)
+
+
+@respx.mock
+def test_keeps_escaped_angle_brackets(tyk_config, client):
+    html = """
+    <article class="elementor-post"><h3 class="elementor-post__title"><a href="/blog/x/">List&lt;T&gt; guide</a></h3>
+    <span class="elementor-post-date">December 1, 2026</span></article>
+    """
+    respx.get(tyk_config.url).mock(return_value=httpx.Response(200, text=html))
+    (post,) = TykBlogExtractor().fetch(tyk_config, client)
+    assert post.title == "List<T> guide"

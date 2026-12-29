@@ -15,7 +15,7 @@ from bs4 import BeautifulSoup, Tag
 
 from feedsmith.config import FeedConfig
 from feedsmith.exceptions import FetchError, ParseError
-from feedsmith.extractors.base import clean_text
+from feedsmith.extractors.base import element_text
 from feedsmith.logging import get_logger
 from feedsmith.models import Post
 
@@ -51,7 +51,7 @@ class TykBlogExtractor:
             href = str(link["href"])
             return Post(
                 id=href.strip("/").split("/")[-1],
-                title=clean_text(link.get_text()) or "(untitled)",
+                title=element_text(link) or "(untitled)",
                 url=urljoin(site_url, href),
                 published=self._parse_date(date.get_text(strip=True)),
             )

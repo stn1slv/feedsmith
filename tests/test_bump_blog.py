@@ -57,3 +57,14 @@ def test_no_cards_raises_parse_error(bump_config, client):
     respx.get(bump_config.url).mock(return_value=httpx.Response(200, text="<html>no cards</html>"))
     with pytest.raises(ParseError, match="No blog post cards"):
         BumpBlogExtractor().fetch(bump_config, client)
+
+
+@respx.mock
+def test_keeps_escaped_angle_brackets(bump_config, client):
+    html = """
+    <div class="group/excerpt"><a class="stretched-link" href="/blog/x/">List&lt;T&gt; guide</a>
+    <p class="body-4">12/01/2026</p><p class="body-3">Use &lt;T&gt;</p><span class="body-4">&lt;T&gt;</span></div>
+    """
+    respx.get(bump_config.url).mock(return_value=httpx.Response(200, text=html))
+    (post,) = BumpBlogExtractor().fetch(bump_config, client)
+    assert (post.title, post.summary, post.categories) == ("List<T> guide", "Use <T>", ["<T>"])

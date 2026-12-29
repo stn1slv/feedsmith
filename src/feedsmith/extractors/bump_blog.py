@@ -15,7 +15,7 @@ from bs4 import BeautifulSoup, Tag
 
 from feedsmith.config import FeedConfig
 from feedsmith.exceptions import FetchError, ParseError
-from feedsmith.extractors.base import clean_text
+from feedsmith.extractors.base import element_text
 from feedsmith.logging import get_logger
 from feedsmith.models import Post
 
@@ -60,14 +60,14 @@ class BumpBlogExtractor:
                 raise ParseError("card has no date")
 
             excerpt_el = card.find("p", class_="body-3")
-            summary = clean_text(excerpt_el.get_text()) if isinstance(excerpt_el, Tag) else None
+            summary = element_text(excerpt_el) if isinstance(excerpt_el, Tag) else None
 
             category_el = card.find("span", class_="body-4")
-            category = clean_text(category_el.get_text()) if isinstance(category_el, Tag) else None
+            category = element_text(category_el) if isinstance(category_el, Tag) else None
 
             return Post(
                 id=href.strip("/").split("/")[-1],
-                title=clean_text(link.get_text()) or "(untitled)",
+                title=element_text(link) or "(untitled)",
                 url=urljoin(site_url, href),
                 published=self._parse_date(date_el.get_text(strip=True)),
                 summary=summary,

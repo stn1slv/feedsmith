@@ -112,3 +112,16 @@ def test_malformed_article_card_is_skipped(gravitee_config, gravitee_html, clien
     assert len(ids) == 6
     assert "ok" in ids
     assert "broken" not in ids
+
+
+@respx.mock
+def test_keeps_escaped_angle_brackets(gravitee_config, client):
+    html = """
+    <article class="ac-bloglatest-featured"><h3><a href="/blog/x">List&lt;T&gt; guide</a></h3>
+    <time datetime="2026-12-01T00:00:00Z"></time><span class="ac-bloglatest-meta-category">&lt;T&gt;</span>
+    <p class="ac-bloglatest-featured-description">Use &lt;T&gt;</p></article>
+    """
+    respx.get(gravitee_config.url).mock(return_value=httpx.Response(200, text=html))
+    respx.get("https://www.gravitee.io/blog/x").mock(return_value=httpx.Response(404))
+    (post,) = GraviteeBlogExtractor().fetch(gravitee_config, client)
+    assert (post.title, post.summary, post.categories) == ("List<T> guide", "Use <T>", ["<T>"])

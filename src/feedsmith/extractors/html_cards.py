@@ -15,6 +15,7 @@ from bs4 import BeautifulSoup, Tag
 
 from feedsmith.config import CardSelectors, FeedConfig
 from feedsmith.exceptions import ConfigError, FetchError, ParseError
+from feedsmith.extractors.base import element_text
 from feedsmith.logging import get_logger
 from feedsmith.models import Post
 
@@ -73,13 +74,7 @@ class HtmlCardsExtractor:
 
 
 def _text(card: Tag, selector: str | None) -> str | None:
-    """Return the element's text with whitespace collapsed, or None if there is none.
-
-    ``clean_text()`` does not fit here: the text is already decoded, and it would
-    strip literal text such as ``<T>`` as if it were a tag.
-    """
-    element = card.select_one(selector) if selector else None
-    return (" ".join(element.get_text().split()) or None) if element else None
+    return element_text(card.select_one(selector)) if selector else None
 
 
 def _parse_date(element: Tag, date_format: str | None) -> datetime:
