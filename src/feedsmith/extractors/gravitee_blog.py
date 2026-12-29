@@ -1,8 +1,9 @@
 """Extractor for the Gravitee blog, whose listing page has no feed.
 
-The page renders a "What's new" block on the server: one featured article plus a
-short list. Every other section is filled in by JavaScript, so this block is the
-only part of the HTML that carries publication dates.
+The listing page renders a "What's new" block on the server with the 5 newest
+posts; JavaScript fills in every other section. Five posts can cover only a few
+days, so a second request reads the newest article, whose "More articles" block
+lists 12 recent posts. Neither block is complete, so the two are merged.
 """
 
 from __future__ import annotations
@@ -24,10 +25,11 @@ logger = get_logger(__name__)
 # The featured article and the list rows use different wrappers but share the
 # meta line (category and <time>) and an <h3> title.
 _CARD_SELECTOR = "article.ac-bloglatest-featured, li.ac-bloglatest-list-item"
+_MORE_SELECTOR = "li.ac-featured-blog"
 
 
 class GraviteeBlogExtractor:
-    """Fetch posts from the "What's new" block of the Gravitee blog."""
+    """Fetch posts from the Gravitee blog listing and its newest article page."""
 
     def fetch(self, cfg: FeedConfig, client: httpx.Client) -> list[Post]:
         try:
@@ -40,9 +42,31 @@ class GraviteeBlogExtractor:
         if not cards:
             raise ParseError(f"No blog post cards found on {cfg.url}")
 
-        posts = [self._to_post(card, cfg.site_url) for card in cards]
+        listed = [self._to_post(card, cfg.site_url) for card in cards]
+        newest = max(listed, key=lambda post: post.published)
+        # The two blocks can date a post differently. The listing wins because it
+        # also carries the category and summary.
+        posts = {post.url: post for post in self._fetch_more(newest.url, cfg, client)}
+        posts.update({post.url: post for post in listed})
         logger.info("gravitee_blog.fetched", feed=cfg.id, count=len(posts))
-        return posts
+        return list(posts.values())
+
+    def _fetch_more(self, article_url: str, cfg: FeedConfig, client: httpx.Client) -> list[Post]:
+        """Return the posts listed on an article page, or none if it is unusable.
+
+        The listing alone is still a valid feed, so a failure here is only logged.
+        """
+        try:
+            response = client.get(article_url)
+            response.raise_for_status()
+        except httpx.HTTPError as err:
+            logger.warning("gravitee_blog.more_failed", feed=cfg.id, url=article_url, error=str(err))
+            return []
+
+        cards = BeautifulSoup(response.text, "html.parser").select(_MORE_SELECTOR)
+        if not cards:
+            logger.warning("gravitee_blog.more_missing", feed=cfg.id, url=article_url)
+        return [self._to_post(card, cfg.site_url) for card in cards]
 
     def _to_post(self, card: Tag, site_url: str) -> Post:
         try:

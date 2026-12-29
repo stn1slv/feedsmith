@@ -27,7 +27,14 @@ feeds:
     site_url: "https://treblle.com/blog/"
     max_items: 20
 
-  # The listing page exposes only the 5 newest posts, so generate this feed often.
+  # Celigo's own /feed/ is empty because its posts use the custom `blogs` post type.
+  celigo:
+    title: "Celigo Blog"
+    extractor: wordpress_api
+    url: "https://www.celigo.com/wp-json/wp/v2/blogs"
+    site_url: "https://www.celigo.com/blog/"
+    max_items: 20
+
   gravitee:
     title: "Gravitee Blog"
     extractor: gravitee_blog

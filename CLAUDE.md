@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 `feedsmith` is a CLI that generates **Atom** feeds for blogs that publish no official RSS/Atom
 feed. It fetches a blog's structured data, normalizes it to `Post` objects, and serializes
-to Atom 1.0. Output is summary/excerpt-level (one HTTP request per blog; no per-post fetching).
+to Atom 1.0. Output is summary/excerpt-level (one HTTP request per blog, two for `gravitee_blog`; no per-post fetching).
 
 > Note: the package and CLI are named `feedsmith`, but the working directory is `localfeed/`.
 > The package lives in `src/feedsmith/`.
@@ -70,9 +70,11 @@ Eight extractors exist. Five fetch **structured data**; three scrape rendered HT
   (CSS-class selectors over `html.parser`). Dates are `MM/DD/YYYY` and stamped UTC; no author is
   exposed by the source.
 - `gravitee_blog` (`extractors/gravitee_blog.py`): parses the server-rendered "What's new" block
-  (one featured article plus a list, **5 posts in total**) with BeautifulSoup. The rest of the
-  page is filled by JavaScript, so posts can be missed if the feed is generated rarely. Dates
-  are ISO 8601 with a `Z`; only the featured post has a summary, and no author is exposed.
+  (one featured article plus a list, 5 posts in total) with BeautifulSoup. JavaScript fills in the
+  rest of the page, and 5 posts can cover only a few days, so a **second request** reads the
+  newest article's "More articles" block (12 recent posts). The two are merged by URL and the
+  listing wins. If the second request fails, the extractor logs a warning and returns the 5 posts.
+  Dates are ISO 8601 with a `Z`; only the featured post has a summary, and no author is exposed.
 - `tyk_blog` (`extractors/tyk_blog.py`): parses Elementor post cards with BeautifulSoup. The
   page advertises `/feed/`, but it returns 404, and the WordPress REST API returns 403. Cards are
   deduplicated by URL. Dates are `December 9, 2026` and stamped UTC; no excerpt or author.
@@ -132,7 +134,7 @@ Custom hierarchy in `exceptions.py`: `FeedsmithError` (base) → `ConfigError`, 
 
 - **Tests never hit the network.** Extractor/service/CLI tests mock httpx with `respx` and feed
   recorded responses from `tests/fixtures/` (`boomi_posts.json`, `kong_blog.html`, `bump_blog.html`,
-  `gravitee_blog.html`, `tyk_blog.html`, `treblle_blog.json`, `google_books.json`,
+  `gravitee_blog.html`, `gravitee_article.html`, `tyk_blog.html`, `treblle_blog.json`, `google_books.json`,
   `oreilly_books.json`). Keep it that way.
 - `Post.published` must be **timezone-aware** (a validator enforces this). WordPress `date_gmt`
   is UTC-without-offset and is stamped UTC; Next.js `publishedAt` carries a `Z`.

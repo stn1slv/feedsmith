@@ -43,6 +43,11 @@ def gravitee_html() -> str:
 
 
 @pytest.fixture
+def gravitee_article_html() -> str:
+    return (FIXTURES / "gravitee_article.html").read_text(encoding="utf-8")
+
+
+@pytest.fixture
 def tyk_html() -> str:
     return (FIXTURES / "tyk_blog.html").read_text(encoding="utf-8")
 
